@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartops-backend
+  namespace: smartops
+  labels:
+    app: smartops-platform
+    component: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smartops-platform
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: smartops-platform
+        component: backend
+    spec:
+      containers:
+      - name: backend
+        image: smartops/backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          value: "smartops-mysql-service"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_USERNAME
+          value: "smartops"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: smartops-secret
+              key: mysql-password
+        - name: DB_DATABASE
+          value: "smartops"
+        - name: REDIS_HOST
+          value: "smartops-redis-service"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: smartops-secret
+              key: jwt-secret
+        - name: DEEPSEEK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: smartops-secret
+              key: deepseek-api-key
+        volumeMounts:
+        - name: config
+          mountPath: /app/configs
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: config
+        configMap:
+          name: smartops-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartops-backend-service
+  namespace: smartops
+  labels:
+    app: smartops-platform
+    component: backend
+spec:
+  selector:
+    app: smartops-platform
+    component: backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP

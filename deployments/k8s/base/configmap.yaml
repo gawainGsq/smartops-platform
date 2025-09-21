@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: smartops-config
+  namespace: smartops
+  labels:
+    app: smartops-platform
+data:
+  # 后端配置
+  backend.yaml: |
+    server:
+      port: "8080"
+      mode: "release"
+    
+    database:
+      host: "smartops-mysql"
+      port: 3306
+      username: "smartops"
+      password: "smartops123"
+      database: "smartops"
+      charset: "utf8mb4"
+      parseTime: true
+      loc: "Local"
+    
+    redis:
+      host: "smartops-redis"
+      port: 6379
+      password: ""
+      db: 0
+    
+    jwt:
+      secret: "your-jwt-secret-key-change-in-production"
+      expires: 24
+    
+    ai:
+      deepseek_api_key: "your-deepseek-api-key"
+      deepseek_base_url: "https://api.deepseek.com"
+    
+    monitor:
+      collect_interval: 30
+      retention_days: 30
+    
+    alert:
+      email:
+        smtp_host: "smtp.example.com"
+        smtp_port: 587
+        username: "alert@example.com"
+        password: "email-password"
+        from: "alert@example.com"
+
+  # 前端配置
+  frontend.env: |
+    NEXT_PUBLIC_API_URL=http://smartops-backend-service:8080
