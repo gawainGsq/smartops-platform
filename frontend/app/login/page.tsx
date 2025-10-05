@@ -88,7 +88,7 @@ export default function LoginPage() {
 
         <div className="text-center mt-6">
           <Text type="secondary" className="text-sm">
-            默认管理员账号: admin / admin123
+            默认管理员账号: admin / password
           </Text>
         </div>
       </Card>

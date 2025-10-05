@@ -14,7 +14,7 @@ type OperationLog struct {
 	Details      JSON      `json:"details" gorm:"type:json"`
 	IPAddress    string    `json:"ip_address" gorm:"size:45"`
 	UserAgent    string    `json:"user_agent" gorm:"type:text"`
-	CreatedAt    time.Time `json:"created_at" gorm:"default:CURRENT_TIMESTAMP"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 func (OperationLog) TableName() string {

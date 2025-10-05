@@ -20,6 +20,11 @@ func Setup(cfg *config.Config, db *gorm.DB) *gin.Engine {
 	r.Use(gin.Recovery())
 	r.Use(middleware.CORS())
 
+	// 健康检查端点
+	r.GET("/api/v1/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{"status": "ok"})
+	})
+
 	// API路由组
 	apiGroup := r.Group("/api/v1")
 	{

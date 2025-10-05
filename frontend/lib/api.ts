@@ -46,12 +46,12 @@ class ApiClient {
 
   // 认证相关
   async login(data: LoginRequest): Promise<LoginResponse> {
-    const response = await this.client.post<ApiResponse<LoginResponse>>('/auth/login', data)
+    const response = await this.client.post<ApiResponse<LoginResponse>>('/api/v1/auth/login', data)
     return response.data.data
   }
 
   async logout(): Promise<void> {
-    await this.client.post('/auth/logout')
+    await this.client.post('/api/v1/auth/logout')
   }
 
   // 通用请求方法

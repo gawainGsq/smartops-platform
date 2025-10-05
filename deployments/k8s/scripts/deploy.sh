@@ -42,20 +42,39 @@ check_dependencies() {
     print_message $GREEN "依赖检查通过"
 }
 
-# 构建镜像
+# 构建并推送镜像
 build_images() {
     local environment=$1
     print_message $BLUE "构建镜像..."
-    
+
+    # 镜像名称
+    local backend_image="smartops/backend:${environment}"
+    local frontend_image="smartops/frontend:${environment}"
+    local dockerhub_backend_image="gawain47/smartops-backend:${environment}"
+    local dockerhub_frontend_image="gawain47/smartops-frontend:${environment}"
+
     # 构建后端镜像
     print_message $YELLOW "构建后端镜像..."
-    docker build -t smartops/backend:${environment} ${BASE_DIR}/../../backend
-    
+    docker build -t ${backend_image} ${BASE_DIR}/../../backend
+
     # 构建前端镜像
     print_message $YELLOW "构建前端镜像..."
-    docker build -t smartops/frontend:${environment} ${BASE_DIR}/../../frontend
-    
+    docker build -t ${frontend_image} ${BASE_DIR}/../../frontend
+
     print_message $GREEN "镜像构建完成"
+
+    # 标记并推送到DockerHub
+    print_message $BLUE "推送镜像到DockerHub gawain47 仓库..."
+
+    # 标记镜像
+    docker tag ${backend_image} ${dockerhub_backend_image}
+    docker tag ${frontend_image} ${dockerhub_frontend_image}
+
+    # 推送镜像
+    docker push ${dockerhub_backend_image}
+    docker push ${dockerhub_frontend_image}
+
+    print_message $GREEN "镜像已推送到DockerHub gawain47 仓库"
 }
 
 # 部署到Kubernetes

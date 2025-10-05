@@ -4,10 +4,12 @@ kind: Kustomization
 metadata:
   name: smartops-production
 
-namespace: smartops
+namespace: smartops-production
 
 resources:
   - ../../base
+
+namePrefix: production-
 
 labels:
   - pairs:
@@ -15,34 +17,47 @@ labels:
 
 images:
   - name: smartops/backend
-    newTag: v1.0.0
+    newName: gawain47/smartops-backend
+    newTag: production
   - name: smartops/frontend
-    newTag: v1.0.0
+    newName: gawain47/smartops-frontend
+    newTag: production
 
 patches:
   - target:
       kind: Deployment
-      name: smartops-backend
+      name: production-smartops-backend
     patch: |-
       - op: replace
         path: /spec/replicas
         value: 3
       - op: replace
         path: /spec/template/spec/containers/0/resources/requests/memory
-        value: "512Mi"
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/requests/cpu
-        value: "500m"
-      - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/memory
         value: "1Gi"
       - op: replace
-        path: /spec/template/spec/containers/0/resources/limits/cpu
+        path: /spec/template/spec/containers/0/resources/requests/cpu
         value: "1000m"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: "2Gi"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: "2000m"
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "production-smartops-mysql-service"
+      - op: replace
+        path: /spec/template/spec/containers/0/env/5/value
+        value: "production-smartops-redis-service"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: SPRING_PROFILES_ACTIVE
+          value: "production"
 
   - target:
       kind: Deployment
-      name: smartops-frontend
+      name: production-smartops-frontend
     patch: |-
       - op: replace
         path: /spec/replicas
@@ -59,16 +74,30 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/resources/limits/cpu
         value: "1000m"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NEXT_PUBLIC_API_URL
+          value: "https://smartops.yourdomain.com/api"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: NODE_ENV
+          value: "production"
 
   - target:
       kind: Ingress
-      name: smartops-ingress
+      name: production-smartops-ingress
     patch: |-
+      - op: replace
+        path: /metadata/annotations/nginx.ingress.kubernetes.io/ssl-redirect
+        value: "true"
       - op: add
-        path: /metadata/annotations
-        value:
-          nginx.ingress.kubernetes.io/ssl-redirect: "true"
-          cert-manager.io/cluster-issuer: "letsencrypt-prod"
+        path: /metadata/annotations/cert-manager.io/cluster-issuer
+        value: "letsencrypt-prod"
+      - op: replace
+        path: /metadata/annotations/nginx.ingress.kubernetes.io/rewrite-target
+        value: "/"
       - op: add
         path: /spec/tls
         value:
@@ -78,3 +107,9 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: "smartops.yourdomain.com"
+      - op: replace
+        path: /spec/rules/0/http/paths/0/backend/service/name
+        value: "production-smartops-backend-service"
+      - op: replace
+        path: /spec/rules/0/http/paths/1/backend/service/name
+        value: "production-smartops-frontend-service"

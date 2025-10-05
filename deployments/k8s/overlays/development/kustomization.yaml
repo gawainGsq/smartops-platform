@@ -4,12 +4,12 @@ kind: Kustomization
 metadata:
   name: smartops-development
 
-namespace: smartops-dev
+namespace: smartops-development
 
 resources:
   - ../../base
 
-namePrefix: dev-
+namePrefix: development-
 
 labels:
   - pairs:
@@ -17,8 +17,10 @@ labels:
 
 images:
   - name: smartops/backend
+    newName: gawain47/smartops-backend
     newTag: development
   - name: smartops/frontend
+    newName: gawain47/smartops-frontend
     newTag: development
 
 patches:
@@ -31,10 +33,15 @@ patches:
         value: 1
       - op: replace
         path: /spec/template/spec/containers/0/env/0/value
-        value: "dev-smartops-mysql-service"
+        value: "development-smartops-mysql-service"
       - op: replace
         path: /spec/template/spec/containers/0/env/5/value
-        value: "dev-smartops-redis-service"
+        value: "development-smartops-redis-service"
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: SPRING_PROFILES_ACTIVE
+          value: "development"
 
   - target:
       kind: Deployment
@@ -43,11 +50,17 @@ patches:
       - op: replace
         path: /spec/replicas
         value: 1
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "http://development-smartops-backend-service:8080"
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
-          name: NEXT_PUBLIC_API_URL
-          value: "http://dev-smartops-backend-service:8080"
+          name: NODE_ENV
+          value: "development"
+      - op: replace
+        path: /spec/template/spec/containers/0/env/1/value
+        value: "http://development-smartops-backend-service:8080"
 
   - target:
       kind: Ingress
@@ -55,10 +68,10 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: "dev-smartops.local"
+        value: "development-smartops.local"
       - op: replace
         path: /spec/rules/0/http/paths/0/backend/service/name
-        value: "dev-smartops-backend-service"
+        value: "development-smartops-backend-service"
       - op: replace
         path: /spec/rules/0/http/paths/1/backend/service/name
-        value: "dev-smartops-frontend-service"
+        value: "development-smartops-frontend-service"

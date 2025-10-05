@@ -16,8 +16,11 @@ FROM nginx:alpine
 # 复制构建产物到nginx目录
 COPY --from=builder /app/out /usr/share/nginx/html
 
-# 复制nginx配置
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# 复制nginx配置模板
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+
+# 设置默认环境变量
+ENV BACKEND_URL=http://backend:8080
 
 # 暴露端口
 EXPOSE 80
